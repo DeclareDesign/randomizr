@@ -202,6 +202,9 @@ complete_ra <- function(N,
     
     if (N_remainder > 0) {
       remainders <- (prob_each * N) - m_each_floor
+      # A remainder within 1e-8 of 0 is no chance at all, as in
+      # complete_ra_arm_sizes() and complete_ra_probabilities().
+      remainders[remainders < 1e-8] <- 0
       # sample() without replacement meets prob_each only when one unit is left
       # over or the remainders are equal. See src/leftover.cpp.
       leftover <-
@@ -410,7 +413,13 @@ complete_ra_probabilities <- function(N,
   }
   
   if (!is.null(prob_each)) {
+    # Report what the draw realizes: a count within 1e-8 of whole is whole.
+    # Misses at the level of rounding in N * prob_each keep the stated value.
+    counts <- N * prob_each
+    miss <- abs(counts - round(counts))
+    snap <- miss < 1e-8 & miss > 4 * .Machine$double.eps * max(N, 1)
     condition_probabilities <- prob_each
+    condition_probabilities[snap] <- round(counts[snap]) / N
   }
   
   if (!is.null(m_each)) {

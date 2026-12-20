@@ -20,7 +20,7 @@ using namespace Rcpp;
 //
 // Chen, Dempster, and Liu (1994), Biometrika 81(3), 457-469.
 
-static const double TOL = 1e-8;
+static const double TOL = LEFTOVER_TOL;
 
 bool leftover_is_unequal(const std::vector<double>& r, int left) {
   if (left < 2) return false;

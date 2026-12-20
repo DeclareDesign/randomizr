@@ -90,3 +90,37 @@ test_that("an arm whose remainder is whole up to rounding is settled first", {
     expect_true(1 %in% chosen && !(4 %in% chosen))
   }
 })
+
+test_that("draws match the listed assignments when marginals do not pin the joint", {
+  # Two units left over among four arms: the arm-size patterns are not fixed by
+  # each arm's inclusion probability, so this checks the leftover weights.
+  sims <- 20000
+  p <- c(0.1, 0.25, 0.3, 0.35)
+  sizes <- complete_ra_arm_sizes(6, p)
+  patterns <- vapply(sizes$m_eaches, paste, character(1), collapse = " ")
+  set.seed(343)
+  draws <- replicate(sims, paste(tabulate(complete_ra(6, prob_each = p), 4), collapse = " "))
+  realized <- vapply(patterns, function(x) mean(draws == x), numeric(1))
+  expect_true(all(draws %in% patterns))
+  expect_true(all(abs(realized - sizes$probs) < 5 * sqrt(0.25 / sims)))
+})
+
+test_that("a probability too small to change a count is reported as zero", {
+  declaration <- declare_ra(N = 5, conditions = c("A", "B", "C"),
+                            prob_each = c(1e-10, 0.4, 0.6 - 1e-10))
+  expect_equal(unname(declaration$probabilities_matrix[1, ]), c(0, 0.4, 0.6), tolerance = 0)
+  expect_false("A" %in% obtain_permutation_matrix(declaration))
+  expect_coherent(declaration)
+  expect_coherent(declare_ra(blocks = rep(1:2, c(5, 5)), conditions = c("A", "B", "C"),
+                             block_prob_each = rbind(c(1e-10, 0.4, 0.6 - 1e-10),
+                                                     c(0.2, 0.4, 0.4))))
+  expect_identical(unname(complete_ra_probabilities(N = 5, prob_each = c(0.2, 0.5, 0.3))[1, ]),
+                   c(0.2, 0.5, 0.3))
+})
+
+test_that("a small but genuine probability keeps its arm", {
+  declaration <- declare_ra(N = 5, conditions = c("A", "B", "C"),
+                            prob_each = c(1e-6, 0.4, 0.6 - 1e-6))
+  expect_true("A" %in% obtain_permutation_matrix(declaration))
+  expect_coherent(declaration)
+})
