@@ -326,40 +326,6 @@ multinomial_coefficient <-
 
 complete_ra_num_permutations <-
   function(N, prob_each, conditions) {
-    m_each_floor <- floor(N * prob_each)
-    N_floor <- sum(m_each_floor)
-    N_remainder <- N - N_floor
-    
-    if (N_remainder == 0) {
-      num_possibilities <-
-        multinomial_coefficient(N = N, m_each = m_each_floor)
-      
-    } else {
-      prob_each_fix_up <- ((prob_each * N) - m_each_floor) / N_remainder
-      
-      fix_ups <-
-        expand.grid(replicate(N_remainder, conditions, simplify = FALSE),
-                    stringsAsFactors = FALSE)
-      fix_ups_probs <-
-        c(prob_each_fix_up %*% t(prob_each_fix_up))
-      
-      fix_up_conditions <- apply(fix_ups, 1, as.character)
-      
-      if (is.null(dim(fix_up_conditions))) {
-        fix_up_conditions <-
-          matrix(fix_up_conditions, nrow = 1, byrow = TRUE)
-      }
-      
-      m_eaches <-
-        apply(fix_up_conditions, 2, function(x) {
-          sapply(conditions, function(i)
-            sum(x %in% i)) + m_each_floor
-        })
-      
-      num_possibilities <-
-        sum(apply(m_eaches, 2, function(x)
-          multinomial_coefficient(N, m_each = x)))
-      
-    }
-    return(num_possibilities)
+    sizes <- complete_ra_arm_sizes(N, prob_each)
+    sum(vapply(sizes$m_eaches, multinomial_coefficient, numeric(1), N = N))
   }

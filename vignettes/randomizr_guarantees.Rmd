@@ -15,7 +15,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 
 randomizr 2.0.1 was written by Alexander Coppock working with Claude (Anthropic), across design, implementation, tests and documentation, with contributions to `balanced_ra()` and cube-on-X by Macartan Humphreys working with Cursor (various models).
 
-While we have reviewed the code base for 2.0.1, we did not write it. The guarantee offered here then is not that every line of code has been vouched for. It is that the package can be shown to do what it says: the table below states each promise in words and then measures it, live, in this document. Every function reproduces randomizr 1.0.1's draws for a given seed as well, with one documented exception covering `strata_rs()` and `strata_and_cluster_rs()`. That is checked separately, in `tests/testthat/test_stream_compat.R`, against output recorded from an installed 1.0.1. The package contains many additional tests in `tests/testthat`.
+While we have reviewed the code base for 2.0.1, we did not write it. The guarantee offered here then is not that every line of code has been vouched for. It is that the package can be shown to do what it says: the table below states each promise in words and then measures it, live, in this document. Every function reproduces randomizr 1.0.1's draws for a given seed as well, with documented exceptions: `strata_rs()` and `strata_and_cluster_rs()`, and the designs whose probabilities 1.0.1 did not meet, which `NEWS.md` lists. That is checked separately, in `tests/testthat/test_stream_compat.R`, against output recorded from an installed 1.0.1. The package contains many additional tests in `tests/testthat`.
 
 ## What a guarantee looks like here
 

@@ -184,7 +184,10 @@ test_that("N=2 roundup rule", {
 
 test_that("multi-dim fixup", {
   ra <- declare_ra(N = 4, prob_each = c(1, 1, 1, 2) / 5)
-  expect_length(table(obtain_permutation_probabilities(ra)), 7)
+  # Three units go to three of the four arms. Leaving out T4 gives sizes
+  # 1, 1, 1, 1; leaving out another arm gives 1, 1, 2 in some order.
+  expect_equal(obtain_num_permutations(ra), 24 + 3 * 12)
+  expect_length(table(obtain_permutation_probabilities(ra)), 2)
 })
 
 test_that("_unit",{

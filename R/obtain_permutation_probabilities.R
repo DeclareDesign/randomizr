@@ -218,55 +218,10 @@ expand_vector <-
     return(c(vec_1 %*% t(vec_2)))
   }
 
-exponentiate_vector <- function(vec, power) {
-  if (power == 1) {
-    return(vec)
-  }
-  c(tcrossprod(Recall(vec, power - 1), vec))
-}
-
 complete_ra_permutation_probabilities <-
   function(N, prob_each, conditions) {
-    m_each_floor <- floor(N * prob_each)
-    N_floor <- sum(m_each_floor)
-    N_remainder <- N - N_floor
-    
-    if (N_remainder == 0) {
-      num_permutations <-
-        multinomial_coefficient(N, m_each = m_each_floor)
-      
-      permutation_probabilities <-
-        rep(1 / num_permutations, num_permutations)
-      
-    } else {
-      prob_each_fix_up <- ((prob_each * N) - m_each_floor) / N_remainder
-      
-      fix_ups <-
-        expand.grid(replicate(N_remainder, conditions, simplify = FALSE),
-                    stringsAsFactors = FALSE)
-      
-      fix_ups_probs <-
-        exponentiate_vector(prob_each_fix_up, power = ncol(fix_ups))
-      
-      fix_up_conditions <- apply(fix_ups, 1, as.character)
-      
-      if (is.null(dim(fix_up_conditions))) {
-        fix_up_conditions <-
-          matrix(fix_up_conditions, nrow = 1, byrow = TRUE)
-      }
-      
-      m_eaches <-
-        apply(fix_up_conditions, 2, function(x) {
-          sapply(conditions, function(i)
-            sum(x %in% i)) + m_each_floor
-        })
-      
-      num_possibilities <-
-        apply(m_eaches, 2, multinomial_coefficient, N = N)
-      
-      permutation_probabilities <-
-        rep(fix_ups_probs / num_possibilities, num_possibilities)
-      
-    }
-    return(permutation_probabilities)
+    sizes <- complete_ra_arm_sizes(N, prob_each)
+    num_possibilities <-
+      vapply(sizes$m_eaches, multinomial_coefficient, numeric(1), N = N)
+    rep(sizes$probs / num_possibilities, num_possibilities)
   }

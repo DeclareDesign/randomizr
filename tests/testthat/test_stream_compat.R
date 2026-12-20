@@ -85,8 +85,11 @@ test_that("multi-arm blocked assignment reproduces randomizr 1.0.1", {
                 "T1T1T1T1T2T3T2T3T2T1T3T1T1T3T1T2T2T1T3T1T2T2T3T3T3T1T2T3T2T1T1T1T2T3T2T3T3T2T3T2T1T2T2T3T2T1T1T3T3T3T1T2T3T2T3T1T2T1T2T1")
   expect_stream(block_ra(blocks = b3, block_prob_each = p3),
                 "T1T2T1T1T3T3T3T3T3T1T3T2T2T3T2T3T3T2T3T2T3T1T2T1T2T3T2T2T1T1T1T1T3T2T3T2T3T2T3T3T1T1T2T3T1T1T1T3T3T3T1T2T3T2T2T1T2T1T1T1")
-  expect_stream(block_ra(blocks = bodd3, block_prob_each = p3),
-                "T2T2T1T1T3T3T1T3T2T3T3T2T2T3T3T2T1T3T3T3T3T2T1T2T2T1T1T1T3T2T2T1T1T1T3T2T2T1T3T1T3T2T1T1T1")
+  # The third block of bodd3 under p3 is left out: 15 units at (.5, .25, .25)
+  # leave two over with unequal remainders, where 1.0.1's draw missed the stated
+  # probabilities. test-leftover-arms.R covers it.
+  expect_stream(block_ra(blocks = bodd3[1:30], block_prob_each = p3[1:2, ]),
+                "T2T2T1T1T3T3T1T3T2T3T3T2T2T3T3T2T1T3T3T3T3T2T1T2T2T1T1T1T3T2")
   expect_stream(block_ra(blocks = b3, prob_each = c(0.3, 0.7)),
                 "010011111010110111110111101110000111111101111101110111101010")
 })

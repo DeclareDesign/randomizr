@@ -78,3 +78,39 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// leftover_is_unequal_cpp
+bool leftover_is_unequal_cpp(std::vector<double> r, int left);
+RcppExport SEXP _randomizr_leftover_is_unequal_cpp(SEXP rSEXP, SEXP leftSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::vector<double> >::type r(rSEXP);
+    Rcpp::traits::input_parameter< int >::type left(leftSEXP);
+    rcpp_result_gen = Rcpp::wrap(leftover_is_unequal_cpp(r, left));
+    return rcpp_result_gen;
+END_RCPP
+}
+// leftover_weights_cpp
+std::vector<double> leftover_weights_cpp(std::vector<double> r, int left);
+RcppExport SEXP _randomizr_leftover_weights_cpp(SEXP rSEXP, SEXP leftSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::vector<double> >::type r(rSEXP);
+    Rcpp::traits::input_parameter< int >::type left(leftSEXP);
+    rcpp_result_gen = Rcpp::wrap(leftover_weights_cpp(r, left));
+    return rcpp_result_gen;
+END_RCPP
+}
+// draw_leftover_cpp
+IntegerVector draw_leftover_cpp(std::vector<double> r, int left);
+RcppExport SEXP _randomizr_draw_leftover_cpp(SEXP rSEXP, SEXP leftSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::vector<double> >::type r(rSEXP);
+    Rcpp::traits::input_parameter< int >::type left(leftSEXP);
+    rcpp_result_gen = Rcpp::wrap(draw_leftover_cpp(r, left));
+    return rcpp_result_gen;
+END_RCPP
+}
