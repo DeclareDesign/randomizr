@@ -21,3 +21,15 @@ cube_on_x_cpp <- function(p, X, tol) {
     .Call('_randomizr_cube_on_x_cpp', PACKAGE = 'randomizr', p, X, tol)
 }
 
+leftover_is_unequal_cpp <- function(r, left) {
+    .Call('_randomizr_leftover_is_unequal_cpp', PACKAGE = 'randomizr', r, left)
+}
+
+leftover_weights_cpp <- function(r, left) {
+    .Call('_randomizr_leftover_weights_cpp', PACKAGE = 'randomizr', r, left)
+}
+
+draw_leftover_cpp <- function(r, left) {
+    .Call('_randomizr_draw_leftover_cpp', PACKAGE = 'randomizr', r, left)
+}
+

@@ -3,6 +3,7 @@
 #include <R_ext/Utils.h>
 #include <cmath>
 #include <vector>
+#include "leftover.h"
 using namespace Rcpp;
 
 // Within-block random assignment for three or more arms, and for two arms
@@ -28,6 +29,10 @@ using namespace Rcpp;
 //                                   and APPENDED to conditions_vec, so their
 //                                   positions are not contiguous with the
 //                                   floors. Then one permutation.
+//
+// That draw misses the stated probabilities when two or more units are left
+// over and the arms' fractional parts differ. Those blocks go to
+// draw_leftover() instead, and are the one departure from 1.x's stream here.
 //
 // The weighted draw is R's own ProbSampleNoReplace, reproduced below rather
 // than approximated: it sorts the probabilities descending with revsort(),
@@ -107,7 +112,7 @@ IntegerVector block_assign_multi_cpp(IntegerVector block_int,
   IntegerVector result(N);
   std::vector<int> v;              // conditions_vec, as 0-based arm indices
   std::vector<int> x;              // the permutation's remaining positions
-  std::vector<double> fix(K);
+  std::vector<double> fix(K), part(K);
   std::vector<int> permbuf(K), ansbuf(K > 0 ? K : 1);
 
   GetRNGstate();
@@ -165,12 +170,17 @@ IntegerVector block_assign_multi_cpp(IntegerVector block_int,
         for (int j = 0; j < K; ++j) {
           volatile double np_v = n_b * param(g, j);
           double np = np_v;
-          fix[j] = (np - std::floor(np)) / rem;
+          part[j] = np - std::floor(np);
+          fix[j] = part[j] / rem;
           s += fix[j];
         }
-        for (int j = 0; j < K; ++j) fix[j] /= s;   // R's FixupProb
-        prob_sample_no_replace(K, fix.data(), permbuf.data(), rem, ansbuf.data());
-        for (int t = 0; t < rem; ++t) v.push_back(ansbuf[t] - 1);
+        if (leftover_is_unequal(part, rem)) {
+          for (int arm : draw_leftover(part, rem)) v.push_back(arm);
+        } else {
+          for (int j = 0; j < K; ++j) fix[j] /= s;   // R's FixupProb
+          prob_sample_no_replace(K, fix.data(), permbuf.data(), rem, ansbuf.data());
+          for (int t = 0; t < rem; ++t) v.push_back(ansbuf[t] - 1);
+        }
       }
     }
 

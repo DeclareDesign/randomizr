@@ -201,17 +201,22 @@ complete_ra <- function(N,
     N_remainder <- N - N_floor
     
     if (N_remainder > 0) {
-      prob_each_fix_up <- ((prob_each * N) - m_each_floor) / N_remainder
-      conditions_vec <-
-        unlist(list(
-          rep(conditions, m_each_floor),
+      remainders <- (prob_each * N) - m_each_floor
+      # sample() without replacement meets prob_each only when one unit is left
+      # over or the remainders are equal. See src/leftover.cpp.
+      leftover <-
+        if (leftover_is_unequal_cpp(remainders, N_remainder)) {
+          conditions[draw_leftover_cpp(remainders, N_remainder)]
+        } else {
           sample(
             conditions,
             N_remainder,
-            prob = prob_each_fix_up,
+            prob = remainders / N_remainder,
             replace = FALSE
           )
-        ))
+        }
+      conditions_vec <-
+        unlist(list(rep(conditions, m_each_floor), leftover))
     } else{
       conditions_vec <- rep(conditions, m_each_floor)
     }

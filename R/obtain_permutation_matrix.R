@@ -408,32 +408,41 @@ permutations <- function(n) {
 }
 
 complete_ra_permutations <- function(N, prob_each, conditions) {
-  m_each_floor <- floor(N * prob_each)
-  N_floor <- sum(m_each_floor)
-  N_remainder <- N - N_floor
+  perms <-
+    lapply(complete_ra_arm_sizes(N, prob_each)$m_eaches,
+           permutations_m_each,
+           conditions = conditions)
+  do.call(cbind, perms)
+}
+
+# The arm sizes complete_ra() can realize, and the probability of each. Every
+# arm gets floor(N * prob_each) units, and the units left over go to distinct
+# arms, at most one each. All three permutation functions read this list, in
+# this order, so that their results line up.
+#
+# N * prob_each misses a whole number by rounding alone in cases like
+# 6 * (1 - 5 / 6), so a remainder within 1e-8 of 0 or 1 is taken as whole.
+complete_ra_arm_sizes <- function(N, prob_each) {
+  prob_each <- unname(prob_each)
+  m_each_floor <- floor(N * prob_each + 1e-8)
+  remainders <- N * prob_each - m_each_floor
+  open <- which(remainders > 1e-8)
+  N_remainder <- N - sum(m_each_floor)
   
   if (N_remainder == 0) {
-    return(permutations_m_each(m_each_floor, conditions))
+    return(list(m_eaches = list(m_each_floor), probs = 1))
   }
   
-  prob_each_fix_up <- ((prob_each * N) - m_each_floor) / N_remainder
+  sets <- combn(length(open), N_remainder, simplify = FALSE)
+  weights <- leftover_weights_cpp(remainders[open], N_remainder)
+  probs <- vapply(sets, function(set) prod(weights[set]), numeric(1))
   
-  # Matrix of each combn of expand.grid(1:k, 1:k, 1:k, ...)
-  k <- length(conditions)
-  fix_ups <- matrix(0, nrow = k ^ N_remainder, ncol = N_remainder)
-  for (i in 1:N_remainder) {
-    fix_ups[, i] <- rep(1:k, each = k ^ (i - 1))
-  }
-  
-  m_each_es <- apply(fix_ups, 1, tabulate, nbins = k) + m_each_floor
-  
-  perms <-
-    lapply(seq_len(ncol(m_each_es)), function(i)
-      permutations_m_each(m_each_es[, i], conditions))
-  
-  perms <- do.call(cbind, perms)
-  
-  perms
+  list(
+    m_eaches = lapply(sets, function(set) {
+      m_each_floor + seq_along(prob_each) %in% open[set]
+    }),
+    probs = probs / sum(probs)
+  )
 }
 
 permutations_m_each <- function(m_each, conditions) {
