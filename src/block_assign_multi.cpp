@@ -171,6 +171,7 @@ IntegerVector block_assign_multi_cpp(IntegerVector block_int,
           volatile double np_v = n_b * param(g, j);
           double np = np_v;
           part[j] = np - std::floor(np);
+          if (part[j] < LEFTOVER_TOL) part[j] = 0.0;
           fix[j] = part[j] / rem;
           s += fix[j];
         }
