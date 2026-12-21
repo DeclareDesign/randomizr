@@ -85,7 +85,7 @@ obtain_num_permutations <- function(declaration) {
 }
 
 obtain_num_permutations.ra_simple <- function(declaration) {
-  declaration$num_arms ^ (nrow(declaration$probabilities_matrix))
+  simple_ra_num_permutations(declaration$probabilities_matrix)
 }
 
 obtain_num_permutations.ra_complete <- function(declaration) {
@@ -130,8 +130,9 @@ obtain_num_permutations.ra_blocked <- function(declaration) {
 }
 
 obtain_num_permutations.ra_clustered <- function(declaration) {
-  prob_each_local <-
-    declaration$probabilities_matrix[1,]
+  if (isTRUE(declaration$simple)) {
+    return(simple_ra_num_permutations(cluster_probabilities(declaration)))
+  }
   
   n_per_clust <-
     tapply(declaration$clusters, declaration$clusters, length)
@@ -201,7 +202,7 @@ obtain_num_permutations.ra_balanced <- function(declaration) {
 
 
 obtain_num_permutations.rs_simple <- function(declaration) {
-  declaration$num_arms ^ (nrow(declaration$probabilities_matrix))
+  simple_ra_num_permutations(declaration$probabilities_matrix)
 }
 
 obtain_num_permutations.rs_complete <- function(declaration) {
@@ -246,7 +247,9 @@ obtain_num_permutations.rs_stratified <- function(declaration) {
 }
 
 obtain_num_permutations.rs_clustered <- function(declaration) {
-  prob_each_local <- declaration$probabilities_matrix[1,]
+  if (isTRUE(declaration$simple)) {
+    return(simple_ra_num_permutations(cluster_probabilities(declaration)))
+  }
   
   n_per_clust <-
     tapply(declaration$clusters, declaration$clusters, length)
@@ -323,6 +326,12 @@ multinomial_coefficient <-
     }
     factorial(N) / prod(factorial(m_each))
   }
+
+# Under simple assignment every unit is drawn on its own, so the assignments are
+# all combinations of the conditions each unit can receive.
+simple_ra_num_permutations <- function(prob_mat) {
+  prod(rowSums(prob_mat > 0))
+}
 
 complete_ra_num_permutations <-
   function(N, prob_each, conditions) {

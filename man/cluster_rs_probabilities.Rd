@@ -23,7 +23,7 @@ cluster_rs_probabilities(
 
 \item{prob}{Use for a design in which either \code{floor(N_clusters*prob)} or \code{ceiling(N_clusters*prob)} clusters are sampled. Which of the two is used is itself random: the ceiling is drawn with probability equal to the fractional part of \code{N_clusters*prob} and the floor otherwise, which makes each cluster's probability of inclusion exactly \code{prob}. Must be a real number between 0 and 1 inclusive. (optional)}
 
-\item{prob_unit}{\code{unique(prob_unit)} will be passed to \code{prob}; must be the same for all units and of length N. (optional)}
+\item{prob_unit}{Of length N, and the same for all units in a cluster. With \code{simple = TRUE} it may differ by cluster; otherwise it must be the same for all units, and \code{unique(prob_unit)} is passed to \code{prob}. (optional)}
 
 \item{simple}{Logical, defaults to \code{FALSE}. If \code{TRUE}, clusters are drawn independently (simple random sampling of clusters), so the number of sampled clusters varies from draw to draw. Do not specify \code{n} when \code{simple = TRUE}. (optional)}
 

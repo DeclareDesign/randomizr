@@ -341,6 +341,10 @@ check_randomizr_arguments <-
       if (!length(prob_unit) %in% length(clusters)) {
         stop("`prob_unit` must be of length N.", call. = FALSE)
       }
+      if (!all(tapply(X = prob_unit, INDEX = clusters, FUN = is_constant))) {
+        stop("`prob_unit` must be the same for all units within the same cluster.",
+             call. = FALSE)
+      }
       
     } else{
       if (!length(prob_unit) %in% c(N)) {
@@ -730,6 +734,10 @@ check_samplr_arguments <-
     if (!is.null(clusters)) {
       if (!length(prob_unit) %in% length(clusters)) {
         stop("`prob_unit` must be of length N.", call. = FALSE)
+      }
+      if (!all(tapply(X = prob_unit, INDEX = clusters, FUN = is_constant))) {
+        stop("`prob_unit` must be the same for all units within the same cluster.",
+             call. = FALSE)
       }
       
     } else{

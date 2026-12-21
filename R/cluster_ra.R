@@ -11,7 +11,7 @@
 #' @param m_unit Use for a two-arm design. \code{unique(m_unit)} clusters are assigned to treatment; must be the same for all units and of length N. (optional)
 #' @param m_each Use for a multi-arm design. A numeric vector giving the number of clusters assigned to each condition; must sum to the total number of clusters. (optional)
 #' @param prob Use for a two-arm design in which either \code{floor(N_clusters*prob)} or \code{ceiling(N_clusters*prob)} clusters are assigned to treatment. Which of the two is used is itself random: the ceiling is drawn with probability equal to the fractional part of \code{N_clusters*prob} and the floor otherwise, so that each cluster's probability of assignment is exactly \code{prob}. When \code{N_clusters*prob} is a whole number the count is fixed. Must be between 0 and 1. (optional)
-#' @param prob_unit Use for a two-arm design. \code{unique(prob_unit)} will be passed to the \code{prob} argument and must be the same for all units. (optional)
+#' @param prob_unit Use for a two-arm design. Of length N, and the same for all units in a cluster. With \code{simple = TRUE} it may differ by cluster; otherwise it must be the same for all units, and \code{unique(prob_unit)} is passed to the \code{prob} argument. (optional)
 #' @param prob_each Use for a multi-arm design. A numeric vector giving the probability of assignment to each condition; entries must be nonnegative, sum to 1. Because of integer rounding, the exact number of clusters assigned to each condition may differ slightly from assignment to assignment, but the overall probability of assignment is exactly \code{prob_each}. (optional)
 #' @param num_arms The total number of treatment arms. If unspecified, determined from \code{m_each} or \code{conditions}. (optional)
 #' @param conditions A character vector giving the names of the treatment groups. If unspecified, groups will be named T1, T2, T3, etc. (optional)
@@ -76,11 +76,16 @@ cluster_ra <- function(clusters = NULL,
   if(!is.null(m_unit)) {
     m_unit <- rep(unique(m_unit), n_clust)
   }
+
+  # One value per cluster, in the order of n_per_clust.
+  if (!is.null(prob_unit)) {
+    prob_unit <- as.vector(tapply(prob_unit, INDEX = clusters, FUN = unique))
+  }
   
   delegate_args <- list(
     N = n_clust,
     prob = prob,
-    prob_unit = rep(unique(prob_unit), n_clust),
+    prob_unit = prob_unit,
     prob_each = prob_each,
     num_arms = num_arms,
     conditions = conditions,
@@ -170,11 +175,15 @@ cluster_ra_probabilities <-
     
     
     if(!is.null(m_unit)){m_unit <- rep(unique(m_unit), n_clust)}
+
+    if (!is.null(prob_unit)) {
+      prob_unit <- as.vector(tapply(prob_unit, INDEX = clusters, FUN = unique))
+    }
     
     delegate_args <- list(
       N = n_clust,
       prob = prob,
-      prob_unit = rep(unique(prob_unit), n_clust),
+      prob_unit = prob_unit,
       prob_each = prob_each,
       num_arms = num_arms,
       conditions = conditions,
