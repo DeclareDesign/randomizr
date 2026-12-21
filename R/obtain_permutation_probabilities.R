@@ -60,31 +60,7 @@ obtain_permutation_probabilities <- function(declaration) {
 
 obtain_permutation_probabilities.ra_simple <-
   function(declaration) {
-    N <- nrow(declaration$probabilities_matrix)
-    prob_each <- declaration$probabilities_matrix[1,]
-    r_parts <- restrictedparts(N, length(prob_each))
-    perms <- t(permutations(length(prob_each)))
-    
-    r_parts_perms3 <- vapply(r_parts, `[`, perms, perms)
-    dim(r_parts_perms3) <- local({
-      d <- dim(r_parts_perms3)
-      c(d[1], prod(d[-1])) # pivot third dimension to columns inplace
-    })
-    
-    m_eaches <- unique(r_parts_perms3, MARGIN = 2)
-    probs <-
-      sapply(seq_len(ncol(m_eaches)), function(j) {
-        prod(prob_each ^ m_eaches[, j])
-      })
-    
-    reps <-
-      sapply(seq_len(ncol(m_eaches)), function(j) {
-        multinomial_coefficient(N = N, m_each = m_eaches[, j])
-      })
-    permutation_probabilities <-
-      rep(probs, reps)
-    permutation_probabilities
-    
+    simple_ra_permutation_probabilities(declaration$probabilities_matrix)
   }
 
 obtain_permutation_probabilities.ra_complete <-
@@ -138,8 +114,9 @@ obtain_permutation_probabilities.ra_blocked <-
 
 obtain_permutation_probabilities.ra_clustered <-
   function(declaration) {
-    prob_each_local <-
-      declaration$probabilities_matrix[1,]
+    if (isTRUE(declaration$simple)) {
+      return(simple_ra_permutation_probabilities(cluster_probabilities(declaration)))
+    }
     
     n_per_clust <-
       tapply(declaration$clusters, declaration$clusters, length)
@@ -217,6 +194,14 @@ expand_vector <-
   function(vec_1, vec_2) {
     return(c(vec_1 %*% t(vec_2)))
   }
+
+# In the column order of simple_ra_permutations().
+simple_ra_permutation_probabilities <- function(prob_mat) {
+  probs_by_unit <- lapply(seq_len(nrow(prob_mat)), function(i) {
+    unname(prob_mat[i, prob_mat[i, ] > 0])
+  })
+  Reduce(expand_vector, probs_by_unit)
+}
 
 complete_ra_permutation_probabilities <-
   function(N, prob_each, conditions) {

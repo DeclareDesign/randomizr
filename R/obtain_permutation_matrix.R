@@ -76,25 +76,7 @@ obtain_permutation_matrix <-
   }
 
 obtain_permutation_matrix.ra_simple <- function(declaration) {
-  N <- nrow(declaration$probabilities_matrix)
-  prob_each <- declaration$probabilities_matrix[1,]
-  r_parts <- restrictedparts(N, length(prob_each))
-  perms <- t(permutations(length(prob_each)))
-  
-  r_parts_perms3 <- vapply(r_parts, `[`, perms, perms)
-  dim(r_parts_perms3) <- local({
-    d <- dim(r_parts_perms3)
-    c(d[1], prod(d[-1])) # pivot third dimension to columns inplace
-  })
-  
-  m_eaches <- unique(r_parts_perms3, MARGIN = 2)
-  
-  perms_list <- sapply(seq_len(ncol(m_eaches)), function(j) {
-    permutations_m_each(m_each = m_eaches[, j], declaration$conditions)
-  })
-  
-  perms <- do.call(cbind, perms_list)
-  perms
+  simple_ra_permutations(declaration$probabilities_matrix, declaration$conditions)
 }
 
 obtain_permutation_matrix.ra_complete <- function(declaration) {
@@ -146,27 +128,28 @@ obtain_permutation_matrix.ra_blocked <- function(declaration) {
 }
 
 obtain_permutation_matrix.ra_clustered <- function(declaration) {
-  prob_each_local <-
-    declaration$probabilities_matrix[1, ]
-  
   n_per_clust <-
     tapply(declaration$clusters, declaration$clusters, length)
   n_clust <- length(n_per_clust)
   
   perms <-
-    complete_ra_permutations(
-      N = n_clust,
-      prob_each = declaration$probabilities_matrix[1, ],
-      conditions = declaration$conditions
-    )
+    if (isTRUE(declaration$simple)) {
+      simple_ra_permutations(cluster_probabilities(declaration), declaration$conditions)
+    } else {
+      complete_ra_permutations(
+        N = n_clust,
+        prob_each = declaration$probabilities_matrix[1, ],
+        conditions = declaration$conditions
+      )
+    }
   
   # expand
-  perms <- perms[rep(1:n_clust, n_per_clust), ]
+  perms <- perms[rep(1:n_clust, n_per_clust), , drop = FALSE]
   # arrange
   perms <-
     perms[order(unlist(split(
       seq_along(declaration$clusters), declaration$clusters
-    ), FALSE, FALSE)),]
+    ), FALSE, FALSE)), , drop = FALSE]
   perms
 }
 
@@ -231,26 +214,7 @@ obtain_permutation_matrix.ra_blocked_and_clustered <-
 
 
 obtain_permutation_matrix.rs_simple <- function(declaration) {
-  
-  N <- nrow(declaration$probabilities_matrix)
-  prob_each <- declaration$probabilities_matrix[1,]
-  r_parts <- restrictedparts(N, length(prob_each))
-  perms <- t(permutations(length(prob_each)))
-  
-  r_parts_perms3 <- vapply(r_parts, `[`, perms, perms)
-  dim(r_parts_perms3) <- local({
-    d <- dim(r_parts_perms3)
-    c(d[1], prod(d[-1])) # pivot third dimension to columns inplace
-  })
-  
-  m_eaches <- unique(r_parts_perms3, MARGIN = 2)
-  
-  perms_list <- sapply(seq_len(ncol(m_eaches)), function(j) {
-    permutations_m_each(m_each = m_eaches[, j], declaration$conditions)
-  })
-  
-  perms <- do.call(cbind, perms_list)
-  perms
+  simple_ra_permutations(declaration$probabilities_matrix, declaration$conditions)
 }
 
 obtain_permutation_matrix.rs_complete <- function(declaration) {
@@ -303,28 +267,28 @@ obtain_permutation_matrix.rs_stratified <- function(declaration) {
 }
 
 obtain_permutation_matrix.rs_clustered <- function(declaration) {
-  
-  prob_each_local <-
-    declaration$probabilities_matrix[1, ]
-  
   n_per_clust <-
     tapply(declaration$clusters, declaration$clusters, length)
   n_clust <- length(n_per_clust)
   
   perms <-
-    complete_ra_permutations(
-      N = n_clust,
-      prob_each = declaration$probabilities_matrix[1, ],
-      conditions = declaration$conditions
-    )
+    if (isTRUE(declaration$simple)) {
+      simple_ra_permutations(cluster_probabilities(declaration), declaration$conditions)
+    } else {
+      complete_ra_permutations(
+        N = n_clust,
+        prob_each = declaration$probabilities_matrix[1, ],
+        conditions = declaration$conditions
+      )
+    }
   
   # expand
-  perms <- perms[rep(1:n_clust, n_per_clust), ]
+  perms <- perms[rep(1:n_clust, n_per_clust), , drop = FALSE]
   # arrange
   perms <-
     perms[order(unlist(split(
       seq_along(declaration$clusters), declaration$clusters
-    ), FALSE, FALSE)),]
+    ), FALSE, FALSE)), , drop = FALSE]
   perms
 }
 
@@ -392,19 +356,21 @@ obtain_permutation_matrix.rs_stratified_and_clustered <-
 # Helper functions --------------------------------------------------------
 
 
-# https://stackoverflow.com/a/20199902/4172083
-permutations <- function(n) {
-  if (n == 1) {
-    return(matrix(1))
-  } else {
-    sp <- permutations(n - 1)
-    p <- nrow(sp)
-    A <- matrix(nrow = n * p, ncol = n)
-    for (i in 1:n) {
-      A[(i - 1) * p + 1:p,] <- cbind(i, sp + (sp >= i))
-    }
-    return(A)
-  }
+# Combines the conditions each unit can receive, leaving out any with
+# probability zero. All three permutation functions treat simple assignment this
+# way, so their results line up.
+simple_ra_permutations <- function(prob_mat, conditions) {
+  conditions_by_unit <- lapply(seq_len(nrow(prob_mat)), function(i) {
+    matrix(conditions[prob_mat[i, ] > 0], nrow = 1)
+  })
+  Reduce(expand_matrix, conditions_by_unit)
+}
+
+# One row of probabilities per cluster, in the order cluster_ra() draws them.
+cluster_probabilities <- function(declaration) {
+  first_unit <- !duplicated(declaration$clusters)
+  prob_mat <- declaration$probabilities_matrix[first_unit, , drop = FALSE]
+  prob_mat[order(declaration$clusters[first_unit]), , drop = FALSE]
 }
 
 complete_ra_permutations <- function(N, prob_each, conditions) {
