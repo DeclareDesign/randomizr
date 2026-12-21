@@ -414,10 +414,11 @@ complete_ra_probabilities <- function(N,
   
   if (!is.null(prob_each)) {
     # Report what the draw realizes: a count within 1e-8 of whole is whole.
-    # Misses at the level of rounding in N * prob_each keep the stated value.
+    # Except at zero, misses at the level of rounding in N * prob_each keep the stated value.
     counts <- N * prob_each
     miss <- abs(counts - round(counts))
-    snap <- miss < 1e-8 & miss > 4 * .Machine$double.eps * max(N, 1)
+    snap <- counts < 1e-8 |
+      (miss < 1e-8 & miss > 4 * .Machine$double.eps * max(N, 1))
     condition_probabilities <- prob_each
     condition_probabilities[snap] <- round(counts[snap]) / N
   }
