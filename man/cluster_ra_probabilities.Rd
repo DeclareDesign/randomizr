@@ -29,7 +29,7 @@ cluster_ra_probabilities(
 
 \item{prob}{Use for a two-arm design in which either \code{floor(N_clusters*prob)} or \code{ceiling(N_clusters*prob)} clusters are assigned to treatment. Which of the two is used is itself random: the ceiling is drawn with probability equal to the fractional part of \code{N_clusters*prob} and the floor otherwise, so that each cluster's probability of assignment is exactly \code{prob}. When \code{N_clusters*prob} is a whole number the count is fixed. Must be between 0 and 1. (optional)}
 
-\item{prob_unit}{Use for a two-arm design. \code{unique(prob_unit)} will be passed to the \code{prob} argument and must be the same for all units. (optional)}
+\item{prob_unit}{Use for a two-arm design. Of length N, and the same for all units in a cluster. With \code{simple = TRUE} it may differ by cluster; otherwise it must be the same for all units, and \code{unique(prob_unit)} is passed to the \code{prob} argument. (optional)}
 
 \item{prob_each}{Use for a multi-arm design. A numeric vector giving the probability of assignment to each condition; entries must be nonnegative, sum to 1. Because of integer rounding, the exact number of clusters assigned to each condition may differ slightly from assignment to assignment, but the overall probability of assignment is exactly \code{prob_each}. (optional)}
 

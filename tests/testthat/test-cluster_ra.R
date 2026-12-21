@@ -73,3 +73,42 @@ test_that("_unit",{
 })
 
 
+test_that("simple clustered designs use each cluster's own prob_unit", {
+  # Labels out of order and interleaved, with a value shared by two clusters, so
+  # that neither the order of appearance nor the distinct values line up.
+  clusters <- c("b", "a", "b", "c", "a", "c", "d")
+  p <- c(.1, .5, .1, .1, .5, .1, .9)
+
+  declaration <- declare_ra(clusters = clusters, prob_unit = p, simple = TRUE)
+  expect_equal(unname(declaration$probabilities_matrix[, 2]), p)
+  expect_equal(unname(cluster_ra_probabilities(clusters, prob_unit = p, simple = TRUE)[, 2]), p)
+  expect_equal(cluster_rs_probabilities(clusters, prob_unit = p, simple = TRUE), p)
+
+  set.seed(343)
+  draws <- replicate(5000, conduct_ra(declaration))
+  expect_true(all(abs(rowMeans(draws) - p) < .03))
+  expect_true(all(draws[1, ] == draws[3, ] & draws[2, ] == draws[5, ] & draws[4, ] == draws[6, ]))
+  set.seed(343)
+  expect_identical(replicate(5000, cluster_ra(clusters, prob_unit = p, simple = TRUE)), draws)
+
+  expect_equal(drop(obtain_permutation_matrix(declaration) %*%
+                      obtain_permutation_probabilities(declaration)), p)
+})
+
+test_that("clusters with probability 0 or 1 are never misassigned", {
+  clusters <- rep(1:4, each = 2)
+  p <- rep(c(0, 1, 1, 0), each = 2)
+  declaration <- declare_ra(clusters = clusters, prob_unit = p, simple = TRUE)
+  expect_true(all(replicate(50, conduct_ra(declaration)) == p))
+})
+
+test_that("prob_unit may not vary within a cluster", {
+  clusters <- c(1, 1, 2, 2)
+  p <- c(.1, .2, .3, .3)
+  message <- "`prob_unit` must be the same for all units within the same cluster"
+  expect_error(declare_ra(clusters = clusters, prob_unit = p, simple = TRUE), message)
+  expect_error(cluster_ra(clusters, prob_unit = p, simple = TRUE), message)
+  expect_error(cluster_ra_probabilities(clusters, prob_unit = p, simple = TRUE), message)
+  expect_error(declare_rs(clusters = clusters, prob_unit = p, simple = TRUE), message)
+  expect_error(cluster_rs(clusters, prob_unit = p, simple = TRUE), message)
+})
