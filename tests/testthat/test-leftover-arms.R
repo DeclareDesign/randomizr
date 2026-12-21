@@ -124,3 +124,13 @@ test_that("a small but genuine probability keeps its arm", {
   expect_true("A" %in% obtain_permutation_matrix(declaration))
   expect_coherent(declaration)
 })
+
+test_that("roundoff cannot restore a zero-count arm", {
+  for (t in c(1e-16, 1e-10, 1e-6)) {
+    d <- declare_ra(N = 5, conditions = LETTERS[1:3],
+                    prob_each = c(t, .4, .6 - t))
+    supported <- d$probabilities_matrix[1, 1] > 0
+    expect_identical(unname(supported), t == 1e-6)
+    expect_identical(unname(supported), "A" %in% obtain_permutation_matrix(d))
+  }
+})
