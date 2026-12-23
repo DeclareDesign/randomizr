@@ -2,34 +2,34 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 block_assign_cpp <- function(block_int, m_given, prob_b, mode) {
-    .Call('_randomizr_block_assign_cpp', PACKAGE = 'randomizr', block_int, m_given, prob_b, mode)
+    .Call(`_randomizr_block_assign_cpp`, block_int, m_given, prob_b, mode)
 }
 
 block_assign_multi_cpp <- function(block_int, param, mode) {
-    .Call('_randomizr_block_assign_multi_cpp', PACKAGE = 'randomizr', block_int, param, mode)
+    .Call(`_randomizr_block_assign_multi_cpp`, block_int, param, mode)
 }
 
 cube_two_arm_cpp <- function(p, b, ord, tol) {
-    .Call('_randomizr_cube_two_arm_cpp', PACKAGE = 'randomizr', p, b, ord, tol)
+    .Call(`_randomizr_cube_two_arm_cpp`, p, b, ord, tol)
 }
 
 cube_multi_cpp <- function(P, b, ord, tol) {
-    .Call('_randomizr_cube_multi_cpp', PACKAGE = 'randomizr', P, b, ord, tol)
+    .Call(`_randomizr_cube_multi_cpp`, P, b, ord, tol)
 }
 
 cube_on_x_cpp <- function(p, X, tol) {
-    .Call('_randomizr_cube_on_x_cpp', PACKAGE = 'randomizr', p, X, tol)
+    .Call(`_randomizr_cube_on_x_cpp`, p, X, tol)
 }
 
 leftover_is_unequal_cpp <- function(r, left) {
-    .Call('_randomizr_leftover_is_unequal_cpp', PACKAGE = 'randomizr', r, left)
+    .Call(`_randomizr_leftover_is_unequal_cpp`, r, left)
 }
 
 leftover_weights_cpp <- function(r, left) {
-    .Call('_randomizr_leftover_weights_cpp', PACKAGE = 'randomizr', r, left)
+    .Call(`_randomizr_leftover_weights_cpp`, r, left)
 }
 
 draw_leftover_cpp <- function(r, left) {
-    .Call('_randomizr_draw_leftover_cpp', PACKAGE = 'randomizr', r, left)
+    .Call(`_randomizr_draw_leftover_cpp`, r, left)
 }
 

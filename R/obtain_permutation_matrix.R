@@ -487,17 +487,16 @@ expand_matrix <- function(mat_1, mat_2) {
   out
 }
 
-#' @useDynLib randomizr
+#' @useDynLib randomizr, .registration = TRUE
 restrictedparts <-
   function(n, m) {
-    .Call("randomizr_restrictedparts",
+    .Call(randomizr_restrictedparts,
           as.integer(n),
-          as.integer(m),
-          PACKAGE = "randomizr")
+          as.integer(m))
   }
 
 
 vsample <-
   function(pmat) {
-    .Call("randomizr_vsample", pmat, PACKAGE = "randomizr")
+    .Call(randomizr_vsample, pmat)
   }
