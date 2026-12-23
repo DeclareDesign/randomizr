@@ -5,9 +5,9 @@
 # its namespace has been loaded, and `Imports: Rcpp` in DESCRIPTION does not
 # load it. Without the directive below, every call into the new code dies on
 # `function 'enterRNGScope' not provided by package 'Rcpp'`, which R CMD check
-# reports as errors in examples, tests and vignettes alike. Routine registration
-# is done by hand in `src/onload.c`, so `useDynLib` needs no
-# `.registration = TRUE`.
+# reports as errors in examples, tests and vignettes alike. Routines are
+# registered by hand in `src/onload.c`, which also lets `.Call()` reach them
+# only as R objects. `.registration = TRUE` in `useDynLib` makes those objects.
 #
 # This is a note to maintainers and deliberately NOT roxygen: written with #'
 # it became the \details section of ?randomizr, which is the first help page a
